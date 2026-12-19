@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FAVELL Vol.1 創刊号 — 編集部選定シミュレーター</title>
+<style>
+:root {
+  --bg: #FFFFFF;
+  --surface: #F7F6F4;
+  --surface-alt: #EFECE7;
+  --slate: #3F4E5F;
+  --slate-light: #EAF0F6;
+  --greige: #6B635E;
+  --text: #1F2429;
+  --text-sub: #5A5652;
+  --border: #DDD9D2;
+  --radius: 12px;
+  --shadow: 0 2px 10px rgba(31,36,41,0.05);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  font-size: 15px;
+}
+/* Top Bar */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+}
+.topbar-inner {
+  max-width: 1040px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.brand-title { font-weight: 800; font-size: 14px; letter-spacing: 0.08em; color: var(--slate); }
+.brand-sub { font-size: 11px; color: var(--greige); }
+.step-pills {
+  display: flex; gap: 4px; overflow-x: auto; padding: 2px 0;
+}
+.step-pill {
+  min-width: 34px; height: 34px; border-radius: 17px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--greige);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.step-pill.active { background: var(--slate); color: #FFF; border-color: var(--slate); }
+.step-pill.done { background: var(--surface); color: var(--slate); border-color: var(--slate); }
+
+/* Container */
+.wrap { max-width: 1040px; margin: 0 auto; padding: 18px 16px 88px; }
+.step-view { display: none; animation: fadeIn 0.2s ease; }
+.step-view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.h-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--greige); text-transform: uppercase; margin-bottom: 4px; }
+.h-title { font-size: 20px; font-weight: 800; color: var(--text); margin: 0 0 8px; line-height: 1.3; }
+.h-desc { font-size: 13.5px; color: var(--text-sub); margin: 0 0 18px; }
+
+/* Cards & Form */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+}
+.card-white {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.sec-label {
+  font-size: 13px; font-weight: 800; color: var(--slate);
+  border-left: 3px solid var(--slate); padding-left: 8px;
+  margin: 0 0 12px;
+}
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+input[type="text"], textarea, select {
+  width: 100%; min-height: 44px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px;
+  font-size: 15px; font-family: inherit; background: #FFF; color: var(--text);
+}
+textarea { min-height: 76px; resize: vertical; }
+input[type="range"] {
+  width: 100%; height: 36px; accent-color: var(--slate); cursor: pointer;
+}
+
+/* Chips / Buttons */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 8px 14px; border-radius: 8px;
+  border: 1px solid var(--border); background: #FFF; color: var(--text);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: all 0.15s;
+}
+.chip.active { background: var(--slate); color: #FFF; border-color: var(--slate); }
+.chip-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+.swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.2); display: inline-block; }
+
+/* Feature Grid (Step 1) */
+.dna-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.dna-item { background: #FFF; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 12px; }
+.dna-item b { display: block; color: var(--slate); font-size: 13px; margin-bottom: 2px; }
+
+/* Simulator Layout (Step 2 & 3) */
+.sim-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 820px) {
+  .sim-layout { grid-template-columns: 360px 1fr; align-items: start; }
+  .sim-sticky { position: sticky; top: 70px; }
+}
+.preview-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.preview-tab {
+  flex: 1; min-height: 40px; border: 1px solid var(--border); border-radius: 8px;
+  background: #FFF; font-size: 12px; font-weight: 700; color: var(--greige); cursor: pointer;
+}
+.preview-tab.active { background: var(--slate); color: #FFF; border-color: var(--slate); }
+
+/* Magazine Mockup Stage */
+.mag-stage {
+  background: var(--surface-alt); border-radius: 10px; padding: 14px;
+  display: flex; align-items: center; justify-content: center; min-height: 340px;
+}
+.cover-h1 {
+  width: 240px; height: 330px; position: relative; overflow: hidden;
+  border-radius: 3px; box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+  background: linear-gradient(155deg, #DDE3E8 0%, #B7C4CF 55%, #95A5B3 100%);
+}
+.cover-h1-model-back {
+  position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 210px; height: 225px; pointer-events: none; z-index: 2;
+}
+.cover-h1-logo-wrap {
+  position: absolute; left: 0; right: 0; text-align: center; z-index: 3;
+  transition: top 0.1s, transform 0.1s;
+}
+.cover-h1-head-front {
+  position: absolute; top: 52px; left: 54%; transform: translateX(-50%);
+  width: 112px; height: 116px; pointer-events: none; z-index: 4;
+}
+.cover-h1-sub {
+  position: absolute; top: 10px; left: 10px; right: 44px; z-index: 6;
+  font-size: 7.5px; font-weight: 700; line-height: 1.3; letter-spacing: 0.06em;
+  padding: 2px 5px; border-radius: 1px; word-break: break-word;
+}
+.cover-h1-sub.band { background: rgba(255,255,255,0.92); color: #111; }
+.cover-h1-sub.direct { background: transparent; padding-left: 0; }
+.cover-h1-vol {
+  position: absolute; top: 9px; right: 10px; z-index: 6;
+  text-align: right; font-size: 8px; font-weight: 800; line-height: 1.1;
+}
+.cover-h1-vert {
+  position: absolute; top: 102px; left: 16px; z-index: 6;
+  writing-mode: vertical-rl; font-size: 9px; font-weight: 600;
+  color: #1D252D; letter-spacing: 0.14em; line-height: 1.5;
+}
+.cover-h1-kana {
+  position: absolute; z-index: 6; font-size: 8px; font-weight: 700; letter-spacing: 0.12em;
+}
+
+/* Spine 6mm Mockup */
+.spine-stage {
+  display: flex; align-items: center; gap: 18px; padding: 10px;
+}
+.spine-bar {
+  width: 24px; height: 310px; background: #ECE9E4;
+  border: 1px solid #C8C4BC; box-shadow: 2px 4px 10px rgba(0,0,0,0.12);
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 14px 2px;
+}
+.spine-rot {
+  writing-mode: vertical-rl; font-size: 8px; font-weight: 700; letter-spacing: 0.1em;
+}
+.spine-info { font-size: 12px; color: var(--text-sub); max-width: 190px; }
+
+/* Cover H4 Mockup */
+.cover-h4 {
+  width: 240px; height: 330px; position: relative; overflow: hidden;
+  border-radius: 3px; box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+  background: linear-gradient(160deg, #F6EFF1 0%, #EBDCE0 60%, #DFC9CE 100%);
+  padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.h4-barcode {
+  background: #FFF; border: 1px solid #CCC; padding: 5px 7px; border-radius: 2px;
+  font-size: 7.5px; color: #222;
+}
+.h4-copy-box {
+  background: rgba(255,255,255,0.82); border-left: 2.5px solid var(--slate);
+  padding: 6px 8px; font-size: 8.5px; font-weight: 700; color: #222; line-height: 1.45;
+  margin-bottom: 6px;
+}
+
+/* Copy Explorer (Step 3) */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.copy-list { max-height: 440px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: #FFF; }
+.copy-row {
+  padding: 10px 12px; border-bottom: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+}
+.copy-row:last-child { border-bottom: none; }
+.copy-row.trying { background: var(--slate-light); }
+.copy-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.copy-no { font-size: 11px; font-weight: 800; color: var(--slate); background: var(--surface); padding: 2px 6px; border-radius: 4px; flex-shrink: 0; }
+.copy-txt { font-size: 13.5px; font-weight: 700; color: var(--text); flex: 1; }
+.fav-btn {
+  background: none; border: none; font-size: 18px; cursor: pointer; padding: 0 4px; color: var(--greige);
+}
+.fav-btn.on { color: var(--slate); }
+.copy-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.assign-btn {
+  min-height: 32px; padding: 4px 9px; border-radius: 6px;
+  border: 1px solid var(--border); background: #FFF; font-size: 11.5px; font-weight: 700;
+  color: var(--slate); cursor: pointer;
+}
+.assign-btn.picked { background: var(--slate); color: #FFF; border-color: var(--slate); }
+.meta-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.meta-tag { font-size: 10.5px; background: var(--surface); border: 1px solid var(--border); color: var(--text-sub); padding: 2px 6px; border-radius: 4px; }
+
+/* Gauges (Step 5 & 6) */
+.gauge-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }
+.gauge-lbl { width: 112px; font-weight: 700; color: var(--text-sub); flex-shrink: 0; }
+.gauge-track { flex: 1; height: 8px; background: var(--surface-alt); border-radius: 4px; overflow: hidden; }
+.gauge-fill { height: 100%; background: var(--slate); border-radius: 4px; }
+.gauge-val { width: 34px; text-align: right; font-weight: 800; color: var(--slate); font-size: 11.5px; }
+
+/* Step 6 Summary Card (Screenshot Optimized) */
+.summary-shell { max-width: 500px; margin: 0 auto; }
+.summary-card {
+  background: #FFFFFF; border: 1.5px solid var(--slate); border-radius: 14px;
+  padding: 16px; box-shadow: 0 6px 20px rgba(31,36,41,0.08);
+}
+.sum-head {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  border-bottom: 1.5px solid var(--slate); padding-bottom: 8px; margin-bottom: 12px;
+}
+.sum-mini-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.sum-spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; font-size: 11.5px; }
+.sum-spec-item { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+.sum-spec-item span { display: block; font-size: 10px; color: var(--greige); font-weight: 700; }
+.sum-copy-box { background: var(--surface); border-left: 3px solid var(--slate); padding: 7px 9px; border-radius: 4px; margin-bottom: 6px; font-size: 12px; }
+.sum-copy-box span { display: block; font-size: 10px; font-weight: 800; color: var(--greige); }
+
+/* Screenshot Full Mode */
+body.ss-mode .topbar, body.ss-mode .bottom-nav, body.ss-mode .no-ss { display: none !important; }
+body.ss-mode .wrap { padding: 14px 10px 30px; }
+.ss-exit-btn {
+  display: none; position: fixed; top: 10px; right: 10px; z-index: 100;
+  background: var(--slate); color: #FFF; border: none; border-radius: 20px;
+  padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+body.ss-mode .ss-exit-btn { display: block; }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: rgba(255,255,255,0.96); backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border); padding: 10px 16px;
+}
+.bottom-nav-inner {
+  max-width: 1040px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px;
+}
+.btn {
+  min-height: 44px; padding: 10px 18px; border-radius: 8px; font-size: 14px; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: #FFF; color: var(--text);
+}
+.btn-primary { background: var(--slate); color: #FFF; border-color: var(--slate); }
+.btn-block { width: 100%; }
+.toast {
+  position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #FFF; padding: 10px 18px; border-radius: 24px;
+  font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<button class="ss-exit-btn" onclick="toggleSSMode(false)">✕ 通常表示に戻す</button>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="brand-title">FAVELL Vol.1</div>
+      <div class="brand-sub">編集部 選定シミュレーター</div>
+    </div>
+    <div class="step-pills" id="stepPills"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- STEP 1 -->
+  <section class="step-view active" id="step1">
+    <div class="h-kicker">Step 1 / 6 — Entry &amp; Editorial DNA</div>
+    <h1 class="h-title">回答者エントリー ＆ 創刊号トーン確認</h1>
+    <p class="h-desc">2027年1月15日発行予定『FAVELL（ファヴェル）』Vol.1 創刊号（A4・64Pフルカラー／背幅6mmマット紙／定価1,980円税込）の最終仕様を、実際の佇まいを想像しながら選定します。</p>
+
+    <div class="card-white">
+      <div class="sec-label">回答者情報（自動保存されます）</div>
+      <div class="field">
+        <label for="userName">お名前</label>
+        <input type="text" id="userName" placeholder="例：松崎 / 大竹 / 吉脇 / 山田" oninput="saveState()">
+      </div>
+      <div class="field">
+        <label>役割</label>
+        <div class="chip-row" id="roleChips"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-label">全11企画を貫く共通軸：「明日の自分に、いい時間。」</div>
+      <div class="dna-grid">
+        <div class="dna-item"><b>表1・P2 岩田剛典</b>蜂蜜の直飲み・コーヒー</div>
+        <div class="dna-item"><b>P10 柏木悠</b>海外サッカー観戦</div>
+        <div class="dna-item"><b>P14 濱尾ノリタカ</b>マインドフル水泳</div>
+        <div class="dna-item"><b>P18 大友花恋</b>マイペースランニング</div>
+        <div class="dna-item"><b>P24 木村慧人</b>丁寧なスキンケア</div>
+        <div class="dna-item"><b>P28 増子敦貴</b>アニメに没頭する時間</div>
+        <div class="dna-item"><b>表4・P32 奈緒</b>気持ちが動いた一瞬を撮る</div>
+        <div class="dna-item"><b>P40 TAKI</b>ひとり焼肉とビール</div>
+        <div class="dna-item"><b>P50 駒木根葵汰</b>自分を甘やかすバスタイム</div>
+        <div class="dna-item"><b>P56 土居志央梨</b>古着屋の宝探し</div>
+        <div class="dna-item"><b>P64 男澤直樹</b>私をつくる食と睡眠</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="step-view" id="step2">
+    <div class="h-kicker">Step 2 / 6 — Logo &amp; Cover Balance Simulator</div>
+    <h1 class="h-title">ロゴ ＆ 表紙バランス リアルタイム想像シミュレーター</h1>
+    <p class="h-desc">ロゴ形状・カラー・髪被り位置・サイズ・カナ配置を動かし、6mmマット紙・1,980円の佇まいを確認してください。</p>
+
+    <div class="sim-layout">
+      <div class="sim-sticky card-white">
+        <div class="preview-tabs">
+          <button class="preview-tab active" onclick="setPreviewTab('h1', this)">表1（岩田剛典）</button>
+          <button class="preview-tab" onclick="setPreviewTab('spine', this)">背表紙（6mm）</button>
+          <button class="preview-tab" onclick="setPreviewTab('h4', this)">表4（奈緒）</button>
+        </div>
+        <div class="mag-stage" id="simStage2"></div>
+      </div>
+
+      <div>
+        <div class="card-white">
+          <div class="sec-label">1. ロゴ形状（5案）</div>
+          <div class="chip-row" id="logoTypeChips"></div>
+        </div>
+        <div class="card-white">
+          <div class="sec-label">2. ロゴカラー（4色）</div>
+          <div class="chip-row" id="logoColorChips"></div>
+        </div>
+        <div class="card-white">
+          <div class="sec-label">3. 髪被り（上下位置）＆ サイズ調整</div>
+          <div class="field">
+            <label>上下位置（髪との重なり）：<span id="logoYVal">24</span>px</label>
+            <input type="range" id="logoY" min="16" max="56" value="24" oninput="updateSimSlider()">
+          </div>
+          <div class="field">
+            <label>ロゴサイズ：<span id="logoScaleVal">100</span>%</label>
+            <input type="range" id="logoScale" min="70" max="115" value="100" oninput="updateSimSlider()">
+          </div>
+        </div>
+        <div class="card-white">
+          <div class="sec-label">4. カナ「ファヴェル」配置 ＆ 表1サブタイトル装飾</div>
+          <div class="field">
+            <label>カナ配置</label>
+            <div class="chip-row" id="kanaChips"></div>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>表1サブタイトル装飾</label>
+            <div class="chip-row" id="subStyleChips"></div>
+          </div>
+        </div>
+        <div class="card-white">
+          <div class="sec-label">ロゴ選定メモ（任意）</div>
+          <textarea id="logoMemo" placeholder="例：スレートブルーにすると黒レザーの硬さが抜ける、髪被りは少し上へ逃がしたい等" oninput="saveState()"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="step-view" id="step3">
+    <div class="h-kicker">Step 3 / 6 — 100 Catchcopies Explorer &amp; Fitting Room</div>
+    <h1 class="h-title">キャッチコピー全100案 水平思考エクスプローラー ＆ 試着室</h1>
+    <p class="h-desc">全100案をタップすると左（上）の表紙・裏表紙プレビューに即座に試着されます。表1・表4・表2/帯/リリースの3枠に割り当ててください。</p>
+
+    <div class="sim-layout">
+      <div class="sim-sticky card-white">
+        <div class="preview-tabs">
+          <button class="preview-tab active" onclick="setPreviewTab('h1', this)">表1 試着</button>
+          <button class="preview-tab" onclick="setPreviewTab('h4', this)">表4（定価横）試着</button>
+        </div>
+        <div class="mag-stage" id="simStage3"></div>
+        <div style="margin-top:10px; font-size:12px;">
+          <div style="font-weight:800; color:var(--slate); margin-bottom:4px;">現在の3枠選定状況</div>
+          <div id="pickedSummary3" style="display:flex; flex-direction:column; gap:4px;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-white">
+          <div class="sec-label">ブランチ（4軸）＆ 系統（10系統）切替</div>
+          <div class="chip-row" id="branchChips" style="margin-bottom:8px;"></div>
+          <select id="catSelect" onchange="renderCopyList()"></select>
+          <div class="meta-tags" id="catMetaTags" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card-white">
+          <div class="filter-bar">
+            <input type="text" id="copySearch" placeholder="キーワード検索（例：余白、保存版、蜂蜜、CULTURE）" oninput="renderCopyList()" style="flex:1; min-width:180px;">
+            <button class="chip chip-sm" id="favFilterBtn" onclick="toggleFavFilter()">☆ キープのみ</button>
+          </div>
+          <div class="filter-bar">
+            <select id="filterPrice" onchange="renderCopyList()" style="flex:1; min-height:36px; font-size:12px;">
+              <option value="">連想価格帯：すべて</option>
+              <option value="雑誌域(〜1,200円)">雑誌域(〜1,200円)</option>
+              <option value="中間域(1,500円)">中間域(1,500円)</option>
+              <option value="書籍域(2,000円〜)">書籍域(2,000円〜)</option>
+            </select>
+            <select id="filterOshi" onchange="renderCopyList()" style="flex:1; min-height:36px; font-size:12px;">
+              <option value="">推し露出：すべて</option>
+              <option value="明示">明示</option>
+              <option value="翻訳・示唆">翻訳・示唆</option>
+              <option value="非表示">非表示</option>
+            </select>
+          </div>
+          <div style="font-size:11.5px; color:var(--greige); margin-bottom:6px;">表示件数：<b id="copyCount">100</b> / 100案</div>
+          <div class="copy-list" id="copyList"></div>
+        </div>
+
+        <div class="card-white">
+          <div class="sec-label">自由アレンジ・独自コピー案（任意）</div>
+          <div class="field"><label>表1 独自アレンジ（入力すると表1選定を上書き）</label><input type="text" id="customH1" placeholder="自由入力" oninput="saveState(); renderPreviews();"></div>
+          <div class="field"><label>表4 独自アレンジ（入力すると表4選定を上書き）</label><input type="text" id="customH4" placeholder="自由入力" oninput="saveState(); renderPreviews();"></div>
+          <div class="field" style="margin-bottom:0;"><label>表2・帯・リリース 独自アレンジ</label><input type="text" id="customH2" placeholder="自由入力" oninput="saveState();"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="step-view" id="step4">
+    <div class="h-kicker">Step 4 / 6 — Price, Budget &amp; Bookstore Insight</div>
+    <h1 class="h-title">価格感・予算・売場インサイトアンケート</h1>
+    <p class="h-desc">定価1,980円（税込）に対する肌感覚と、売場・予算配分の優先度を選択してください。</p>
+
+    <div class="card-white">
+      <div class="sec-label">1. 定価1,980円（税込）の納得感</div>
+      <div class="chip-row" id="priceSatChips"></div>
+    </div>
+    <div class="card-white">
+      <div class="sec-label">2. 一般読者目線での「即決価格」：<span id="instantPriceVal">1,900</span>円</div>
+      <input type="range" id="instantPrice" min="1200" max="2500" step="100" value="1900" oninput="updateSurveySliders()">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--greige);"><span>1,200円</span><span>1,980円(定価)</span><span>2,500円</span></div>
+    </div>
+    <div class="card-white">
+      <div class="sec-label">3. 1,980円を正当化する最大の武器（最大3つ選択）</div>
+      <div class="chip-row" id="weaponChips"></div>
+    </div>
+    <div class="card-white">
+      <div class="sec-label">4. 書店で最も売れると想定する陳列棚</div>
+      <div class="chip-row" id="shelfChips"></div>
+    </div>
+    <div class="card-white">
+      <div class="sec-label">5. 今後の予算配分・販促フックの優先度</div>
+      <div class="chip-row" id="budgetChips"></div>
+    </div>
+    <div class="card-white">
+      <div class="sec-label">6. 表現スタンス優先軸（<span id="stanceVal">50</span> / 100）</div>
+      <input type="range" id="stanceSlider" min="0" max="100" step="5" value="50" oninput="updateSurveySliders()">
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--greige);">
+        <span>0：知財安全・長期ブランド格（引き算）</span>
+        <span>100：初見分かりやすさ・推し活拡散（足し算）</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="step-view" id="step5">
+    <div class="h-kicker">Step 5 / 6 — Objective 6-Axis Profile</div>
+    <h1 class="h-title">選択結果の客観バランス自動集計</h1>
+    <p class="h-desc">あなたの選択がどのような客観的特性（6軸）を持っているかを中立的に可視化しています。必要であれば前のステップに戻って微調整できます。</p>
+
+    <div class="card-white">
+      <div class="sec-label">6軸 客観特性プロファイル</div>
+      <div id="profileGauges5"></div>
+    </div>
+    <div class="card">
+      <div class="sec-label">あなたの選択の戦略構造サマリー（中立フィードバック）</div>
+      <div id="neutralFeedback" style="font-size:13.5px; line-height:1.65;"></div>
+    </div>
+    <div class="card-white">
+      <div class="sec-label">最終コメント（スクショサマリーカードに掲載されます）</div>
+      <textarea id="finalComment" placeholder="選定理由やDTP・編集部への共有メモがあればご記入ください" oninput="saveState()"></textarea>
+    </div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="step-view" id="step6">
+    <div class="no-ss">
+      <div class="h-kicker">Step 6 / 6 — Screenshot &amp; Share Summary</div>
+      <h1 class="h-title">最終選定＆集計サマリーカード</h1>
+      <p class="h-desc">下のカードをそのままスクリーンショットしてSlackへ送るか、テキスト／CSVコピーボタンをご活用ください。</p>
+    </div>
+
+    <div class="summary-shell">
+      <div class="summary-card" id="summaryCard"></div>
+
+      <div class="no-ss" style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+        <button class="btn btn-primary btn-block" onclick="toggleSSMode(true)">📸 スクショ専用フル表示モード</button>
+        <button class="btn btn-block" onclick="copySlackText()">📋 Slack貼り付け用テキストをコピー</button>
+        <button class="btn btn-block" onclick="copyCSVLine()">📊 集計用1行CSVをコピー</button>
+        <button class="btn btn-block" onclick="resetAll()" style="color:var(--greige);">🔄 最初からやり直す</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="btn" id="prevBtn" onclick="moveStep(-1)">← 前へ</button>
+    <button class="btn btn-primary" id="nextBtn" onclick="moveStep(1)">次へ →</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CATEGORIES = [{"id": 1, "branch": "A", "name": "系統1：既存案ブラッシュアップ型", "range": "001–010", "struct": "[対象]＋[感情]", "speed": "即時(0.5秒)", "price": "雑誌域(〜1,200円)", "oshi": "明示", "inter": "高", "life": "短期フック", "ip": "一般語併記(サイズ配慮)", "scores": [90, 45, 95, 35, 45, 70]}, {"id": 2, "branch": "A", "name": "系統2：共通軸「明日の自分に、いい時間。」連動型", "range": "011–020", "struct": "[時間軸]＋[肯定]", "speed": "即時(0.5秒)", "price": "中間域(1,500円)", "oshi": "翻訳・示唆", "inter": "中", "life": "中長期", "ip": "記述的(26条)", "scores": [88, 72, 60, 62, 78, 92]}, {"id": 3, "branch": "A", "name": "系統3：等身大の「小さな習慣・素顔」型", "range": "021–030", "struct": "[具体習慣]＋[素顔]", "speed": "即時(0.5秒)", "price": "中間域(1,500円)", "oshi": "翻訳・示唆", "inter": "中", "life": "中長期", "ip": "記述的(26条)", "scores": [85, 75, 55, 60, 80, 92]}, {"id": 8, "branch": "A", "name": "系統8：表2「あなたの推しにも、推しがいる。」派生型", "range": "071–080", "struct": "[推し]＋[連鎖発見]", "speed": "即時(0.5秒)", "price": "雑誌域(〜1,200円)", "oshi": "明示", "inter": "高", "life": "短期フック", "ip": "記述的(26条)", "scores": [92, 52, 92, 42, 52, 85]}, {"id": 4, "branch": "B", "name": "系統4：大人の「推し活・偏愛」再定義型", "range": "031–040", "struct": "[偏愛・美学]＋[余白]", "speed": "余韻(1拍)", "price": "書籍域(2,000円〜)", "oshi": "翻訳・示唆", "inter": "中", "life": "中長期", "ip": "情緒・比喩", "scores": [74, 88, 58, 72, 85, 90]}, {"id": 5, "branch": "B", "name": "系統5：英語ミニマル・海外アートブック型", "range": "041–050", "struct": "[英語名詞句並列]", "speed": "余韻(1拍)", "price": "書籍域(2,000円〜)", "oshi": "非表示", "inter": "低(余白大)", "life": "普遍", "ip": "記述的(26条)", "scores": [58, 94, 15, 96, 98, 96]}, {"id": 6, "branch": "B", "name": "系統6：1,980円・保存版ビジュアルブック宣言型", "range": "051–060", "struct": "[書籍形態・仕様]＋[価値]", "speed": "即時(0.5秒)", "price": "書籍域(2,000円〜)", "oshi": "非表示", "inter": "低(余白大)", "life": "普遍", "ip": "記述的(26条)", "scores": [82, 98, 20, 82, 92, 95]}, {"id": 7, "branch": "B", "name": "系統7：五感・余韻・ウェルネス詩学型", "range": "061–070", "struct": "[身体感覚]＋[余韻]", "speed": "余韻(1拍)", "price": "書籍域(2,000円〜)", "oshi": "非表示", "inter": "低(余白大)", "life": "普遍", "ip": "情緒・比喩", "scores": [55, 90, 10, 88, 92, 90]}, {"id": 9, "branch": "C", "name": "系統9：表1(英語)×表4/表2(日本語)二層ハイブリッド型", "range": "081–090", "struct": "[表1:佇まい]×[表4:回収]", "speed": "即時(0.5秒)", "price": "書籍域(2,000円〜)", "oshi": "翻訳・示唆", "inter": "低(余白大)", "life": "普遍", "ip": "記述的(26条)", "scores": [88, 96, 55, 94, 96, 98]}, {"id": 10, "branch": "D", "name": "系統10：帯・プレスリリース・SNS拡散フック特化型", "range": "091–100", "struct": "[断定・フック]＋[共感]", "speed": "即時(0.5秒)", "price": "中間域(1,500円)", "oshi": "明示", "inter": "高", "life": "短期フック", "ip": "情緒・比喩", "scores": [94, 68, 78, 38, 50, 86]}];
+const COPIES = [{"no": 1, "cat": 1, "text": "推しの『好き』に、満たされる。FAVE + WELLNESS"}, {"no": 2, "cat": 1, "text": "わたしの『好き』に、満たされる。FAVE + WELLNESS"}, {"no": 3, "cat": 1, "text": "推しの『好き』に、静かに満たされる。"}, {"no": 4, "cat": 1, "text": "あの人の『好き』に、満たされる。"}, {"no": 5, "cat": 1, "text": "『好き』に満たされる、心地よい余白。"}, {"no": 6, "cat": 1, "text": "推しの『好き』が、わたしの毎日に沁みる。"}, {"no": 7, "cat": 1, "text": "誰かの『好き』に、そっと満たされる。"}, {"no": 8, "cat": 1, "text": "『好き』の温度に、満たされる1冊。"}, {"no": 9, "cat": 1, "text": "推しの『好き』を、わたしの心地よさへ。"}, {"no": 10, "cat": 1, "text": "満たされるのは、あの人の『好き』があるから。"}, {"no": 11, "cat": 2, "text": "明日の自分に、いい時間。FAVE + WELLNESS"}, {"no": 12, "cat": 2, "text": "あの人の、「明日の自分に、いい時間。」"}, {"no": 13, "cat": 2, "text": "表現者たちの、「明日の自分に、いい時間。」"}, {"no": 14, "cat": 2, "text": "明日の自分に、いい時間をくれる本。"}, {"no": 15, "cat": 2, "text": "推しが教えてくれる、明日の自分に、いい時間。"}, {"no": 16, "cat": 2, "text": "明日の自分が、少し好きになる時間。"}, {"no": 17, "cat": 2, "text": "今日をほどき、明日の自分に、いい時間を。"}, {"no": 18, "cat": 2, "text": "それぞれの、「明日の自分に、いい時間。」"}, {"no": 19, "cat": 2, "text": "明日の自分に、いい時間。― 10人の素顔と習慣"}, {"no": 20, "cat": 2, "text": "ページをめくれば、明日の自分に、いい時間。"}, {"no": 21, "cat": 3, "text": "飾らない習慣に、その人の美しさがある。"}, {"no": 22, "cat": 3, "text": "あの人の、小さな習慣と素顔。"}, {"no": 23, "cat": 3, "text": "ひと口の蜂蜜から、ひとり焼肉まで。― 表現者の整え方"}, {"no": 24, "cat": 3, "text": "憧れの人の、オフの体温。"}, {"no": 25, "cat": 3, "text": "誰かの「いつもの時間」が、いちばん贅沢だ。"}, {"no": 26, "cat": 3, "text": "特別なことじゃない。ただ、心地よい習慣の話。"}, {"no": 27, "cat": 3, "text": "美しい人の、飾らない手触り。"}, {"no": 28, "cat": 3, "text": "あの人が自分をいたわる、ほんの少しの時間。"}, {"no": 29, "cat": 3, "text": "ステージを降りた、その先の心地よさ。"}, {"no": 30, "cat": 3, "text": "表現者の素顔は、「好きな時間」に宿る。"}, {"no": 31, "cat": 4, "text": "あの人の『好き』が、わたしの余白になる。"}, {"no": 32, "cat": 4, "text": "偏愛は、いちばん静かな養生だ。"}, {"no": 33, "cat": 4, "text": "好きの深度が、わたしを澄ませる。"}, {"no": 34, "cat": 4, "text": "憧れの体温を、手元に置く。"}, {"no": 35, "cat": 4, "text": "『好き』という審美眼で、呼吸する。"}, {"no": 36, "cat": 4, "text": "深く愛でる人ほど、輪郭は美しい。"}, {"no": 37, "cat": 4, "text": "誰かの美学に、静かに満ちる。"}, {"no": 38, "cat": 4, "text": "推しを辿れば、心地よい暮らしがある。"}, {"no": 39, "cat": 4, "text": "好きの輪郭を、あの人から学ぶ。"}, {"no": 40, "cat": 4, "text": "熱量のある人、穏やかな時間。"}, {"no": 41, "cat": 5, "text": "CULTURE & WELLNESS"}, {"no": 42, "cat": 5, "text": "CULTURE, PORTRAITS & QUIET WELLNESS"}, {"no": 43, "cat": 5, "text": "AESTHETICS OF FAVORITES & WELLNESS"}, {"no": 44, "cat": 5, "text": "THE ARCHIVE OF TASTE & SERENITY"}, {"no": 45, "cat": 5, "text": "VISUAL JOURNAL FOR INNER STILLNESS"}, {"no": 46, "cat": 5, "text": "FAVELL VISUAL JOURNAL"}, {"no": 47, "cat": 5, "text": "GOOD TIME FOR TOMORROW"}, {"no": 48, "cat": 5, "text": "PEOPLE, FAVORITES & QUIET HABITS"}, {"no": 49, "cat": 5, "text": "PORTRAITS OF DAILY WELLNESS"}, {"no": 50, "cat": 5, "text": "FAVORITE × WELLNESS — VISUAL EDITION"}, {"no": 51, "cat": 6, "text": "VISUAL BOOK — CULTURE & WELLNESS"}, {"no": 52, "cat": 6, "text": "美意識と余白を綴じる、64ページの保存版。"}, {"no": 53, "cat": 6, "text": "表現者の素顔と、整う美学のアーカイブ。"}, {"no": 54, "cat": 6, "text": "A CURATED BOOK OF PEOPLE & WELLNESS"}, {"no": 55, "cat": 6, "text": "棚に置きたくなる、カルチャーと養生のビジュアルブック。"}, {"no": 56, "cat": 6, "text": "写真とロングインタビューで綴る、64ページの静かな記録。"}, {"no": 57, "cat": 6, "text": "ページを閉じても余韻が残る、保存版カルチャーブック。"}, {"no": 58, "cat": 6, "text": "6mmのマット紙に収めた、表現者たちの美しい日常。"}, {"no": 59, "cat": 6, "text": "消費しない、所有する。― 大人のためのカルチャー＆ウェルネスブック"}, {"no": 60, "cat": 6, "text": "10年後も開きたくなる、あの人の『好き』の記録。"}, {"no": 61, "cat": 7, "text": "ひと呼吸ぶん、世界が澄む本。"}, {"no": 62, "cat": 7, "text": "感性に触れる、静かな体温。"}, {"no": 63, "cat": 7, "text": "五感がほどける、カルチャーの余白。"}, {"no": 64, "cat": 7, "text": "ページをめくるたび、輪郭が冴える。"}, {"no": 65, "cat": 7, "text": "心が動いた一瞬を、紙の手触りとともに。"}, {"no": 66, "cat": 7, "text": "静かな熱量が、わたしをほどく。"}, {"no": 67, "cat": 7, "text": "視界が澄む、美しい人の時間。"}, {"no": 68, "cat": 7, "text": "忙しい日々のあいだに、ひとさじの余白を。"}, {"no": 69, "cat": 7, "text": "読むほどに、呼吸が深くなるビジュアル誌。"}, {"no": 70, "cat": 7, "text": "画面を閉じて、紙の体温に触れる夜。"}, {"no": 71, "cat": 8, "text": "あなたの推しにも、推しがいる。FAVE + WELLNESS"}, {"no": 72, "cat": 8, "text": "あなたの推しが、推している時間。"}, {"no": 73, "cat": 8, "text": "推しの「推し」を知れば、世界はもっと心地よい。"}, {"no": 74, "cat": 8, "text": "誰かの『好き』は、わたしの新しい『好き』になる。"}, {"no": 75, "cat": 8, "text": "推しの『好き』から始まる、わたしのウェルネス。"}, {"no": 76, "cat": 8, "text": "あの人が愛するものを、わたしも少し試してみる。"}, {"no": 77, "cat": 8, "text": "『好き』が連鎖する、やさしいカルチャー誌。"}, {"no": 78, "cat": 8, "text": "あなたの推しが、いちばん素直になる瞬間。"}, {"no": 79, "cat": 8, "text": "自分の『好き』を語るときの、あの人に会いにいく。"}, {"no": 80, "cat": 8, "text": "推しの日常に、わたしのヒントがある。"}, {"no": 81, "cat": 9, "text": "表1: CULTURE & WELLNESS ／ 表4: あの人の『好き』が、わたしの余白になる。― 64P保存版ビジュアルブック"}, {"no": 82, "cat": 9, "text": "表1: VISUAL BOOK — CULTURE & WELLNESS ／ 表4: 好きの深度が、わたしを澄ませる。FAVE + WELLNESS"}, {"no": 83, "cat": 9, "text": "表1: FAVELL VISUAL JOURNAL ／ 表4: 憧れの体温を、手元に置く。― 推しと暮らしをつなぐカルチャー＆ウェルネス誌"}, {"no": 84, "cat": 9, "text": "表1: CULTURE, PORTRAITS & QUIET WELLNESS ／ 表4: 偏愛は、いちばん静かな養生だ。― 10人の表現者の『好き』と習慣"}, {"no": 85, "cat": 9, "text": "表1: GOOD TIME FOR TOMORROW ／ 表4: 明日の自分に、いい時間。― 表現者たちが語る、飾らない心地よさの記録"}, {"no": 86, "cat": 9, "text": "表1: AESTHETICS OF FAVORITES ／ 表4: 感性に触れる、静かな体温。― 6mmマット紙で所有する64Pフルカラー"}, {"no": 87, "cat": 9, "text": "表1: PORTRAITS OF DAILY WELLNESS ／ 表4: あなたの推しにも、推しがいる。― 蜂蜜、焼肉、水泳、カメラ…素顔の習慣"}, {"no": 88, "cat": 9, "text": "表1: PEOPLE, FAVORITES & QUIET HABITS ／ 表4: 飾らない習慣に、その人の美しさがある。― 大人のための保存版カルチャー誌"}, {"no": 89, "cat": 9, "text": "表1: FAVORITE × WELLNESS ／ 表4: ひと呼吸ぶん、世界が澄む本。― 表現者10人の「明日の自分に、いい時間。」"}, {"no": 90, "cat": 9, "text": "表1: THE ARCHIVE OF TASTE & SERENITY ／ 表4: 推しの『好き』に、満たされる。― 美意識と余白を綴じる64ページの保存版"}, {"no": 91, "cat": 10, "text": "推し活を、もっと静かで上質な時間へ。"}, {"no": 92, "cat": 10, "text": "頑張るためのウェルネスは、もういらない。"}, {"no": 93, "cat": 10, "text": "あの人の「オフの顔」が、わたしを整える。"}, {"no": 94, "cat": 10, "text": "好きを語る横顔は、いつだっていちばん美しい。"}, {"no": 95, "cat": 10, "text": "1,980円で所有する、10人の表現者の「いい時間」。"}, {"no": 96, "cat": 10, "text": "雑誌じゃない。手元に置いておきたい、心の処方箋。"}, {"no": 97, "cat": 10, "text": "蜂蜜、焼肉、水泳、古着。――憧れの人の、いちばんリアルな整え方。"}, {"no": 98, "cat": 10, "text": "あなたの推しが、明日の自分を好きになる方法。"}, {"no": 99, "cat": 10, "text": "スマホを置いて、あの人の『好き』に浸る64ページ。"}, {"no": 100, "cat": 10, "text": "好きがある。それだけで、人はちゃんと整っていく。"}];
+
+const ROLES = ["編集", "DTP・デザイン", "営業・広報", "経営"];
+const LOGOS = [
+  { id: "orig", name: "当初案：極太ゴシック（FAVELL）" },
+  { id: "bar",  name: "ロゴ案1：フローティング・バー案" },
+  { id: "slash",name: "ロゴ案2：斜めスラッシュ案" },
+  { id: "arch", name: "ロゴ案3：アーチ・カーブ案" },
+  { id: "f",    name: "ロゴ案4：F系・曲線案（Favell）" }
+];
+const COLORS = [
+  { id: "#111111", name: "現行ブラック" },
+  { id: "#3F4E5F", name: "スレートブルー" },
+  { id: "#6B635E", name: "ウォームグレージュ" },
+  { id: "#FFFFFF", name: "ピュアホワイト" }
+];
+const KANA_POS = [
+  { id: "br", name: "ロゴ右下揃え" },
+  { id: "rv", name: "右横縦組み" },
+  { id: "bl", name: "ロゴ左下" },
+  { id: "none", name: "非表示" }
+];
+const SUB_STYLES = [
+  { id: "band", name: "白帯＋黒文字（現行）" },
+  { id: "direct", name: "背景直置き＋ロゴ同系色" }
+];
+const BRANCHES = [
+  { id: "ALL", name: "全100案" },
+  { id: "A", name: "Branch A：単層・直接" },
+  { id: "B", name: "Branch B：単層・引き算" },
+  { id: "C", name: "Branch C：二層分離" },
+  { id: "D", name: "Branch D：外縁フック" }
+];
+const PRICE_SAT = ["かなり割安", "やや割安", "妥当(適正)", "やや高い", "かなり高い"];
+const WEAPONS = ["6mmマット紙の手触り", "岩田剛典×奈緒のW表紙", "全11企画64Pの濃密さ", "チェキ応募特典", "アートブック感", "「明日の自分に、いい時間。」"];
+const SHELVES = ["女性ライフスタイル誌棚", "カルチャー・アート誌棚", "エンタメ・俳優ムック棚", "話題書・レジ前平積み"];
+const BUDGETS = ["紙質・色校の維持", "書店限定特典の追加", "帯・店頭POPの強化", "SNS動画・Web広報強化"];
+
+let state = {
+  step: 1,
+  userName: "",
+  role: "編集",
+  previewTab: "h1",
+  logoId: "slash",
+  logoColor: "#3F4E5F",
+  logoY: 24,
+  logoScale: 100,
+  kanaPos: "br",
+  subStyle: "direct",
+  logoMemo: "",
+  branch: "ALL",
+  favOnly: false,
+  favs: [],
+  tryingNo: 41,
+  pickH1: 41,
+  pickH4: 31,
+  pickH2: 11,
+  customH1: "",
+  customH4: "",
+  customH2: "",
+  priceSat: "妥当(適正)",
+  instantPrice: 1900,
+  weapons: ["6mmマット紙の手触り", "岩田剛典×奈緒のW表紙"],
+  shelf: "女性ライフスタイル誌棚",
+  budget: "紙質・色校の維持",
+  stance: 40,
+  finalComment: ""
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("favell_vol1_sim_v1");
+    if (raw) state = Object.assign(state, JSON.parse(raw));
+  } catch(e) {}
+}
+function saveState() {
+  state.userName = document.getElementById("userName").value;
+  state.logoMemo = document.getElementById("logoMemo").value;
+  state.customH1 = document.getElementById("customH1").value;
+  state.customH4 = document.getElementById("customH4").value;
+  state.customH2 = document.getElementById("customH2").value;
+  state.finalComment = document.getElementById("finalComment").value;
+  try { localStorage.setItem("favell_vol1_sim_v1", JSON.stringify(state)); } catch(e) {}
+}
+
+function getLogoSVG(id, color, widthPx) {
+  const w = widthPx || 200;
+  if (id === "orig") {
+    return `<svg width="${w}" viewBox="0 0 320 64" xmlns="http://www.w3.org/2000/svg"><text x="160" y="52" text-anchor="middle" font-family="Arial Black, Helvetica, sans-serif" font-weight="900" font-size="60" letter-spacing="4" fill="${color}">FAVELL</text></svg>`;
+  }
+  if (id === "f") {
+    return `<svg width="${w}" viewBox="0 0 320 68" xmlns="http://www.w3.org/2000/svg"><text x="160" y="54" text-anchor="middle" font-family="Georgia, Times New Roman, serif" font-style="italic" font-weight="700" font-size="62" letter-spacing="3" fill="${color}">Favell</text></svg>`;
+  }
+  // Custom geometric vector FAVELL (bar, slash, arch)
+  let aCross = "";
+  if (id === "bar") {
+    aCross = `<rect x="85" y="38" width="18" height="6.5" rx="3.2" fill="${color}"/>`;
+  } else if (id === "slash") {
+    aCross = `<polygon points="82,46 105,36 107,42 84,52" fill="${color}"/>`;
+  } else {
+    aCross = `<path d="M81 45 Q94 36 107 45" stroke="${color}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<svg width="${w}" viewBox="0 0 320 64" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 8 H54 V16 H27 V29 H50 V37 H27 V56 H18 Z" fill="${color}"/>
+    <path d="M94 8 L70 56 H80 L94 26 L108 56 H118 Z" fill="${color}"/>
+    ${aCross}
+    <path d="M126 8 H136 L151 44 L166 8 H176 L155 56 H147 Z" fill="${color}"/>
+    <path d="M188 8 H224 V16 H197 V28 H220 V36 H197 V48 H225 V56 H188 Z" fill="${color}"/>
+    <path d="M238 8 H247 V48 H272 V56 H238 Z" fill="${color}"/>
+    <path d="M282 8 H291 V48 H316 V56 H282 Z" fill="${color}"/>
+  </svg>`;
+}
+
+function getCopyText(no, customVal, side) {
+  if (customVal && customVal.trim()) return customVal.trim();
+  const c = COPIES.find(x => x.no === no);
+  if (!c) return "";
+  if (c.cat === 9 && c.text.includes("／")) {
+    const parts = c.text.split("／");
+    if (side === "h1") return parts[0].replace("表1:", "").trim();
+    if (side === "h4") return parts[1].replace("表4:", "").trim();
+  }
+  return c.text;
+}
+
+function renderCoverHTML(mini) {
+  const scale = mini ? 0.52 : 1;
+  const tab = mini ? "h1" : state.previewTab;
+  const h1Txt = getCopyText(state.pickH1, state.customH1, "h1");
+  const h4Txt = getCopyText(state.pickH4, state.customH4, "h4");
+  const logoSvg = getLogoSVG(state.logoId, state.logoColor, Math.round(212 * (state.logoScale / 100)));
+
+  if (tab === "spine") {
+    return `<div class="spine-stage">
+      <div class="spine-bar">
+        <div class="spine-rot" style="color:${state.logoColor === '#FFFFFF' ? '#3F4E5F' : state.logoColor}; font-size:9px; font-weight:900;">FAVELL</div>
+        <div class="spine-rot" style="color:#444;">ファヴェル</div>
+        <div class="spine-rot" style="color:#666; font-size:7px;">岩田剛典・奈緒</div>
+        <div class="spine-rot" style="color:var(--slate); font-size:7.5px;">Vol.1</div>
+      </div>
+      <div class="spine-info">
+        <b>背幅6mm 縮小プレビュー</b><br>
+        64Pフルカラー・無線綴じマット紙の背幅イメージです。ロゴ6文字の独立判読性と下部カナ「ファヴェル」の視認性を確認してください。
+      </div>
+    </div>`;
+  }
+  if (tab === "h4") {
+    return `<div class="cover-h4">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div style="width:92px;">${getLogoSVG(state.logoId, state.logoColor === '#FFFFFF' ? '#6B635E' : state.logoColor, 90)}</div>
+        <div style="font-size:8px; font-weight:800; color:#6B635E;">Vol.1 創刊号</div>
+      </div>
+      <div style="text-align:right; writing-mode:vertical-rl; align-self:flex-end; font-size:9.5px; font-weight:700; color:#3A3032; letter-spacing:0.15em; margin:8px 4px;">
+        奈緒　気持ちが動いた一瞬を撮る
+      </div>
+      <div>
+        <div class="h4-copy-box">${h4Txt}</div>
+        <div class="h4-barcode">
+          <div style="font-weight:800;">定価 1,980円（本体1,800円＋税10%）</div>
+          <div style="letter-spacing:0.12em; color:#555;">ISBN978-4-86853-001-5  C5077</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // H1 Cover
+  let kanaStyle = "display:none;";
+  if (state.kanaPos === "br") kanaStyle = `top:${state.logoY + 46}px; right:14px; color:${state.logoColor};`;
+  if (state.kanaPos === "bl") kanaStyle = `top:${state.logoY + 46}px; left:14px; color:${state.logoColor};`;
+  if (state.kanaPos === "rv") kanaStyle = `top:${state.logoY + 4}px; right:8px; writing-mode:vertical-rl; color:${state.logoColor};`;
+
+  const subColor = state.subStyle === "band" ? "" : `color:${state.logoColor};`;
+  const inner = `<div class="cover-h1">
+    <div class="cover-h1-sub ${state.subStyle}" style="${subColor}">${h1Txt}</div>
+    <div class="cover-h1-vol" style="color:${state.logoColor === '#FFFFFF' ? '#FFF' : '#222'};">VOL.<br><span style="font-size:14px;">1</span></div>
+    <div class="cover-h1-logo-wrap" style="top:${state.logoY}px;">${logoSvg}</div>
+    <div class="cover-h1-kana" style="${kanaStyle}">ファヴェル</div>
+    <svg class="cover-h1-model-back" viewBox="0 0 220 240"><path d="M15,240 L30,130 Q110,95 190,130 L205,240 Z" fill="#1C1F22"/><path d="M80,122 L110,165 L140,122 Z" fill="#EAECEF"/></svg>
+    <svg class="cover-h1-head-front" viewBox="0 0 120 124"><ellipse cx="60" cy="64" rx="38" ry="46" fill="#E8CFC0"/><path d="M20,56 Q22,10 62,12 Q102,12 100,56 Q90,34 62,36 Q34,34 20,56 Z" fill="#5A4D46"/></svg>
+    <div class="cover-h1-vert">岩田剛典<br><span style="font-size:7.5px; color:#3F4E5F;">歌う日のノドをいたわるのは、ひと口の蜂蜜。</span></div>
+  </div>`;
+
+  if (mini) {
+    return `<div style="width:125px; height:172px; overflow:hidden; flex-shrink:0;"><div style="transform:scale(${scale}); transform-origin:top left;">${inner}</div></div>`;
+  }
+  return inner;
+}
+
+function renderPreviews() {
+  const s2 = document.getElementById("simStage2");
+  const s3 = document.getElementById("simStage3");
+  if (s2) s2.innerHTML = renderCoverHTML(false);
+  if (s3) s3.innerHTML = renderCoverHTML(false);
+  renderPickedSummary3();
+}
+
+function setPreviewTab(tab, btn) {
+  state.previewTab = tab;
+  if (btn) {
+    btn.parentElement.querySelectorAll(".preview-tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  renderPreviews();
+}
+
+function updateSimSlider() {
+  state.logoY = parseInt(document.getElementById("logoY").value, 10);
+  state.logoScale = parseInt(document.getElementById("logoScale").value, 10);
+  document.getElementById("logoYVal").textContent = state.logoY;
+  document.getElementById("logoScaleVal").textContent = state.logoScale;
+  saveState();
+  renderPreviews();
+}
+
+function updateSurveySliders() {
+  state.instantPrice = parseInt(document.getElementById("instantPrice").value, 10);
+  state.stance = parseInt(document.getElementById("stanceSlider").value, 10);
+  document.getElementById("instantPriceVal").textContent = state.instantPrice.toLocaleString();
+  document.getElementById("stanceVal").textContent = state.stance;
+  saveState();
+}
+
+function renderChips(containerId, items, currentVal, onSelect, isColor) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = items.map(it => {
+    const val = typeof it === "string" ? it : it.id;
+    const lbl = typeof it === "string" ? it : it.name;
+    const act = Array.isArray(currentVal) ? currentVal.includes(val) : currentVal === val;
+    const sw = isColor ? `<span class="swatch" style="background:${val};"></span>` : "";
+    return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="${onSelect}('${val}')">${sw}${lbl}</button>`;
+  }).join("");
+}
+
+function selRole(v) { state.role = v; saveState(); renderAllControls(); }
+function selLogo(v) { state.logoId = v; saveState(); renderAllControls(); renderPreviews(); }
+function selColor(v) { state.logoColor = v; saveState(); renderAllControls(); renderPreviews(); }
+function selKana(v) { state.kanaPos = v; saveState(); renderAllControls(); renderPreviews(); }
+function selSubStyle(v) { state.subStyle = v; saveState(); renderAllControls(); renderPreviews(); }
+function selBranch(v) { state.branch = v; populateCatSelect(); renderCopyList(); renderAllControls(); }
+function selPriceSat(v) { state.priceSat = v; saveState(); renderAllControls(); }
+function selShelf(v) { state.shelf = v; saveState(); renderAllControls(); }
+function selBudget(v) { state.budget = v; saveState(); renderAllControls(); }
+function toggleWeapon(v) {
+  const idx = state.weapons.indexOf(v);
+  if (idx >= 0) state.weapons.splice(idx, 1);
+  else if (state.weapons.length < 3) state.weapons.push(v);
+  else showToast("最大3つまで選択できます");
+  saveState(); renderAllControls();
+}
+
+function populateCatSelect() {
+  const sel = document.getElementById("catSelect");
+  const list = state.branch === "ALL" ? CATEGORIES : CATEGORIES.filter(c => c.branch === state.branch);
+  sel.innerHTML = `<option value="ALL">すべての系統（表示対象）</option>` +
+    list.map(c => `<option value="${c.id}">${c.name}（No.${c.range}）</option>`).join("");
+}
+
+function toggleFavFilter() {
+  state.favOnly = !state.favOnly;
+  document.getElementById("favFilterBtn").classList.toggle("active", state.favOnly);
+  renderCopyList();
+}
+function toggleFav(no, ev) {
+  ev.stopPropagation();
+  const i = state.favs.indexOf(no);
+  if (i >= 0) state.favs.splice(i, 1); else state.favs.push(no);
+  saveState(); renderCopyList();
+}
+function tryCopy(no) {
+  state.tryingNo = no;
+  state.pickH1 = no;
+  renderPreviews(); renderCopyList();
+}
+function assignCopy(slot, no, ev) {
+  ev.stopPropagation();
+  if (slot === "h1") { state.pickH1 = no; state.customH1 = ""; document.getElementById("customH1").value = ""; }
+  if (slot === "h4") { state.pickH4 = no; state.customH4 = ""; document.getElementById("customH4").value = ""; }
+  if (slot === "h2") { state.pickH2 = no; state.customH2 = ""; document.getElementById("customH2").value = ""; }
+  saveState(); renderPreviews(); renderCopyList();
+  showToast(`No.${String(no).padStart(3,'0')} を割り当てました`);
+}
+
+function renderPickedSummary3() {
+  const el = document.getElementById("pickedSummary3");
+  if (!el) return;
+  el.innerHTML = `
+    <div style="background:var(--surface); padding:5px 8px; border-radius:6px;"><b>表1：</b>${state.customH1 ? '独自案' : 'No.'+String(state.pickH1).padStart(3,'0')} ${getCopyText(state.pickH1, state.customH1, 'h1').slice(0,28)}</div>
+    <div style="background:var(--surface); padding:5px 8px; border-radius:6px;"><b>表4：</b>${state.customH4 ? '独自案' : 'No.'+String(state.pickH4).padStart(3,'0')} ${getCopyText(state.pickH4, state.customH4, 'h4').slice(0,28)}</div>
+    <div style="background:var(--surface); padding:5px 8px; border-radius:6px;"><b>表2/帯：</b>${state.customH2 ? '独自案' : 'No.'+String(state.pickH2).padStart(3,'0')} ${getCopyText(state.pickH2, state.customH2, 'h2').slice(0,28)}</div>
+  `;
+}
+
+function renderCopyList() {
+  const catVal = document.getElementById("catSelect").value;
+  const kw = (document.getElementById("copySearch").value || "").trim().toLowerCase();
+  const fPrice = document.getElementById("filterPrice").value;
+  const fOshi = document.getElementById("filterOshi").value;
+
+  const metaEl = document.getElementById("catMetaTags");
+  if (catVal !== "ALL") {
+    const c = CATEGORIES.find(x => String(x.id) === catVal);
+    metaEl.innerHTML = `<span class="meta-tag">構造:${c.struct}</span><span class="meta-tag">理解:${c.speed}</span><span class="meta-tag">価格帯:${c.price}</span><span class="meta-tag">推し:${c.oshi}</span><span class="meta-tag">干渉:${c.inter}</span><span class="meta-tag">寿命:${c.life}</span><span class="meta-tag">商標:${c.ip}</span>`;
+  } else {
+    metaEl.innerHTML = `<span class="meta-tag">全系統を客観パラメータで横断表示中</span>`;
+  }
+
+  const filtered = COPIES.filter(cp => {
+    const catObj = CATEGORIES.find(x => x.id === cp.cat);
+    if (state.branch !== "ALL" && catObj.branch !== state.branch) return false;
+    if (catVal !== "ALL" && String(cp.cat) !== catVal) return false;
+    if (state.favOnly && !state.favs.includes(cp.no)) return false;
+    if (fPrice && catObj.price !== fPrice) return false;
+    if (fOshi && catObj.oshi !== fOshi) return false;
+    if (kw && !cp.text.toLowerCase().includes(kw) && !String(cp.no).includes(kw)) return false;
+    return true;
+  });
+
+  document.getElementById("copyCount").textContent = filtered.length;
+  document.getElementById("copyList").innerHTML = filtered.map(cp => {
+    const noStr = String(cp.no).padStart(3, "0");
+    const isFav = state.favs.includes(cp.no);
+    return `<div class="copy-row ${state.tryingNo === cp.no ? 'trying' : ''}" onclick="tryCopy(${cp.no})">
+      <div class="copy-row-top">
+        <span class="copy-no">No.${noStr}</span>
+        <span class="copy-txt">${cp.text}</span>
+        <button type="button" class="fav-btn ${isFav ? 'on' : ''}" onclick="toggleFav(${cp.no}, event)">${isFav ? '★' : '☆'}</button>
+      </div>
+      <div class="copy-actions">
+        <button type="button" class="assign-btn ${state.pickH1 === cp.no && !state.customH1 ? 'picked' : ''}" onclick="assignCopy('h1', ${cp.no}, event)">表1に設定</button>
+        <button type="button" class="assign-btn ${state.pickH4 === cp.no && !state.customH4 ? 'picked' : ''}" onclick="assignCopy('h4', ${cp.no}, event)">表4に設定</button>
+        <button type="button" class="assign-btn ${state.pickH2 === cp.no && !state.customH2 ? 'picked' : ''}" onclick="assignCopy('h2', ${cp.no}, event)">表2/帯に設定</button>
+      </div>
+    </div>`;
+  }).join("") || `<div style="padding:20px; text-align:center; color:var(--greige); font-size:13px;">条件に一致する案がありません</div>`;
+}
+
+function calcProfile() {
+  const c1 = CATEGORIES.find(x => x.id === (COPIES.find(y => y.no === state.pickH1)?.cat || 5));
+  const c4 = CATEGORIES.find(x => x.id === (COPIES.find(y => y.no === state.pickH4)?.cat || 4));
+  const logoBonus = state.logoId === "orig" ? -12 : (state.logoId === "f" ? -4 : 6);
+  const colorBonus = state.logoColor === "#111111" ? -6 : 6;
+  const clamp = v => Math.max(10, Math.min(100, Math.round(v)));
+  return [
+    { lbl: "初見理解速度", val: clamp((c1.scores[0]*0.6 + c4.scores[0]*0.4)) },
+    { lbl: "1,980円書籍感", val: clamp((c1.scores[1]*0.6 + c4.scores[1]*0.4) + colorBonus) },
+    { lbl: "推し活露出度", val: clamp((c1.scores[2]*0.5 + c4.scores[2]*0.5)) },
+    { lbl: "表1余白・調和", val: clamp(c1.scores[3] + colorBonus + (state.subStyle === "direct" ? 6 : -8)) },
+    { lbl: "長期媒体寿命", val: clamp((c1.scores[4]*0.7 + c4.scores[4]*0.3)) },
+    { lbl: "商標・知財安全", val: clamp(c1.scores[5] + logoBonus) }
+  ];
+}
+
+function renderGaugesHTML(prof) {
+  return prof.map(p => `<div class="gauge-row">
+    <div class="gauge-lbl">${p.lbl}</div>
+    <div class="gauge-track"><div class="gauge-fill" style="width:${p.val}%"></div></div>
+    <div class="gauge-val">${p.val}</div>
+  </div>`).join("");
+}
+
+function renderStep5() {
+  const prof = calcProfile();
+  document.getElementById("profileGauges5").innerHTML = renderGaugesHTML(prof);
+  const c1 = CATEGORIES.find(x => x.id === (COPIES.find(y => y.no === state.pickH1)?.cat || 5));
+  const c4 = CATEGORIES.find(x => x.id === (COPIES.find(y => y.no === state.pickH4)?.cat || 4));
+  document.getElementById("neutralFeedback").innerHTML = `
+    • <b>表1のアプローチ：</b>${c1.name}（理解速度：${c1.speed}／連想価格帯：${c1.price}／推し露出：${c1.oshi}）<br>
+    • <b>表4（定価横）の補完：</b>${c4.name}（理解速度：${c4.speed}／連想価格帯：${c4.price}）<br>
+    • <b>表紙トーン設計：</b>ロゴ「${LOGOS.find(l=>l.id===state.logoId).name}」× カラー「${COLORS.find(c=>c.id===state.logoColor).name}」× サブ装飾「${SUB_STYLES.find(s=>s.id===state.subStyle).name}」。<br>
+    • <b>価格・売場スタンス：</b>一般読者即決想定 <b>${state.instantPrice.toLocaleString()}円</b>／想定棚「${state.shelf}」／スタンス値 ${state.stance}/100。
+  `;
+}
+
+function renderStep6() {
+  const prof = calcProfile();
+  const now = new Date();
+  const dt = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const logoName = LOGOS.find(l=>l.id===state.logoId).name;
+  const colName = COLORS.find(c=>c.id===state.logoColor).name;
+  const kanaName = KANA_POS.find(k=>k.id===state.kanaPos).name;
+  const subName = SUB_STYLES.find(s=>s.id===state.subStyle).name;
+
+  document.getElementById("summaryCard").innerHTML = `
+    <div class="sum-head">
+      <div>
+        <div style="font-size:10px; font-weight:800; color:var(--greige); letter-spacing:0.08em;">FAVELL Vol.1 創刊号 最終選定レポート</div>
+        <div style="font-size:16px; font-weight:900; color:var(--text);">${state.userName || '（未入力）'} <span style="font-size:12px; font-weight:700; color:var(--slate);">[${state.role}]</span></div>
+      </div>
+      <div style="font-size:10.5px; color:var(--greige); text-align:right;">${dt}</div>
+    </div>
+
+    <div class="sum-mini-row">
+      ${renderCoverHTML(true)}
+      <div style="flex:1; font-size:11.5px; line-height:1.45;">
+        <div class="sum-spec-item" style="margin-bottom:5px;"><span>選定ロゴ・カラー</span><b>${logoName}</b><br>${colName} (${state.logoColor})</div>
+        <div class="sum-spec-item" style="margin-bottom:5px;"><span>表紙バランス調整値</span>サイズ ${state.logoScale}% / 上下位置 ${state.logoY}px<br>カナ：${kanaName} / 帯：${subName}</div>
+        <div class="sum-spec-item"><span>価格感・想定売場</span>納得感：${state.priceSat} / 即決 ${state.instantPrice.toLocaleString()}円<br>棚：${state.shelf}</div>
+      </div>
+    </div>
+
+    <div class="sum-copy-box"><span>表1（フロント）選定</span><b>${state.customH1 ? '[独自案] ' : 'No.'+String(state.pickH1).padStart(3,'0')+' '}</b>${getCopyText(state.pickH1, state.customH1, 'h1')}</div>
+    <div class="sum-copy-box"><span>表4（定価1,980円横）選定</span><b>${state.customH4 ? '[独自案] ' : 'No.'+String(state.pickH4).padStart(3,'0')+' '}</b>${getCopyText(state.pickH4, state.customH4, 'h4')}</div>
+    <div class="sum-copy-box"><span>表2・帯・プレスリリース選定</span><b>${state.customH2 ? '[独自案] ' : 'No.'+String(state.pickH2).padStart(3,'0')+' '}</b>${getCopyText(state.pickH2, state.customH2, 'h2')}</div>
+
+    <div class="sum-spec-grid" style="margin-top:8px;">
+      <div class="sum-spec-item"><span>1,980円の武器</span>${state.weapons.join(' / ') || '未選択'}</div>
+      <div class="sum-spec-item"><span>予算優先 / スタンス</span>${state.budget} / 軸:${state.stance}</div>
+    </div>
+
+    <div style="margin-top:8px;">${renderGaugesHTML(prof)}</div>
+    ${(state.finalComment || state.logoMemo) ? `<div style="margin-top:8px; background:var(--surface); padding:7px 9px; border-radius:6px; font-size:11.5px; color:var(--text-sub);"><b>コメント：</b>${state.finalComment || state.logoMemo}</div>` : ''}
+  `;
+}
+
+function toggleSSMode(on) {
+  document.body.classList.toggle("ss-mode", on);
+  if (on) window.scrollTo(0, 0);
+}
+
+function copySlackText() {
+  const txt = [
+    `【FAVELL Vol.1 創刊号 選定報告】`,
+    `回答者：${state.userName || '未入力'}（${state.role}）`,
+    `■ロゴ：${LOGOS.find(l=>l.id===state.logoId).name} / ${COLORS.find(c=>c.id===state.logoColor).name}(${state.logoColor}) / サイズ${state.logoScale}% / 位置${state.logoY}px / カナ:${KANA_POS.find(k=>k.id===state.kanaPos).name} / 帯:${SUB_STYLES.find(s=>s.id===state.subStyle).name}`,
+    `■表1キャッチ：${state.customH1 ? '[独自] ' : 'No.'+String(state.pickH1).padStart(3,'0')+' '}${getCopyText(state.pickH1, state.customH1, 'h1')}`,
+    `■表4キャッチ：${state.customH4 ? '[独自] ' : 'No.'+String(state.pickH4).padStart(3,'0')+' '}${getCopyText(state.pickH4, state.customH4, 'h4')}`,
+    `■表2/帯：${state.customH2 ? '[独自] ' : 'No.'+String(state.pickH2).padStart(3,'0')+' '}${getCopyText(state.pickH2, state.customH2, 'h2')}`,
+    `■価格感：${state.priceSat}（即決想定 ${state.instantPrice}円） / 武器：${state.weapons.join('・')}`,
+    `■想定棚：${state.shelf} / 予算優先：${state.budget} / スタンス軸：${state.stance}/100`,
+    `■コメント：${state.finalComment || state.logoMemo || 'なし'}`
+  ].join("\n");
+  navigator.clipboard.writeText(txt).then(() => showToast("Slack用テキストをコピーしました"));
+}
+
+function copyCSVLine() {
+  const esc = s => `"${String(s || '').replace(/"/g, '""')}"`;
+  const row = [
+    state.userName, state.role, LOGOS.find(l=>l.id===state.logoId).name, state.logoColor,
+    state.logoScale, state.logoY, state.kanaPos, state.subStyle,
+    state.customH1 || `No.${String(state.pickH1).padStart(3,'0')}`,
+    state.customH4 || `No.${String(state.pickH4).padStart(3,'0')}`,
+    state.customH2 || `No.${String(state.pickH2).padStart(3,'0')}`,
+    state.priceSat, state.instantPrice, state.weapons.join('|'), state.shelf, state.budget, state.stance,
+    state.finalComment || state.logoMemo
+  ].map(esc).join(",");
+  navigator.clipboard.writeText(row).then(() => showToast("集計用1行CSVをコピーしました"));
+}
+
+function resetAll() {
+  if (!confirm("入力内容をすべて初期化しますか？")) return;
+  localStorage.removeItem("favell_vol1_sim_v1");
+  location.reload();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function goStep(n) {
+  state.step = Math.max(1, Math.min(6, n));
+  document.querySelectorAll(".step-view").forEach((el, idx) => el.classList.toggle("active", idx + 1 === state.step));
+  renderStepPills();
+  document.getElementById("prevBtn").style.visibility = state.step === 1 ? "hidden" : "visible";
+  document.getElementById("nextBtn").style.display = state.step === 6 ? "none" : "inline-block";
+  if (state.step === 2 || state.step === 3) renderPreviews();
+  if (state.step === 5) renderStep5();
+  if (state.step === 6) renderStep6();
+  window.scrollTo(0, 0);
+  saveState();
+}
+function moveStep(d) { goStep(state.step + d); }
+
+function renderStepPills() {
+  document.getElementById("stepPills").innerHTML = [1,2,3,4,5,6].map(i =>
+    `<button class="step-pill ${i===state.step?'active':(i<state.step?'done':'')}" onclick="goStep(${i})">${i}</button>`
+  ).join("");
+}
+
+function renderAllControls() {
+  renderChips("roleChips", ROLES, state.role, "selRole");
+  renderChips("logoTypeChips", LOGOS, state.logoId, "selLogo");
+  renderChips("logoColorChips", COLORS, state.logoColor, "selColor", true);
+  renderChips("kanaChips", KANA_POS, state.kanaPos, "selKana");
+  renderChips("subStyleChips", SUB_STYLES, state.subStyle, "selSubStyle");
+  renderChips("branchChips", BRANCHES, state.branch, "selBranch");
+  renderChips("priceSatChips", PRICE_SAT, state.priceSat, "selPriceSat");
+  renderChips("weaponChips", WEAPONS, state.weapons, "toggleWeapon");
+  renderChips("shelfChips", SHELVES, state.shelf, "selShelf");
+  renderChips("budgetChips", BUDGETS, state.budget, "selBudget");
+}
+
+function init() {
+  loadState();
+  document.getElementById("userName").value = state.userName;
+  document.getElementById("logoY").value = state.logoY;
+  document.getElementById("logoYVal").textContent = state.logoY;
+  document.getElementById("logoScale").value = state.logoScale;
+  document.getElementById("logoScaleVal").textContent = state.logoScale;
+  document.getElementById("logoMemo").value = state.logoMemo;
+  document.getElementById("customH1").value = state.customH1;
+  document.getElementById("customH4").value = state.customH4;
+  document.getElementById("customH2").value = state.customH2;
+  document.getElementById("instantPrice").value = state.instantPrice;
+  document.getElementById("instantPriceVal").textContent = state.instantPrice.toLocaleString();
+  document.getElementById("stanceSlider").value = state.stance;
+  document.getElementById("stanceVal").textContent = state.stance;
+  document.getElementById("finalComment").value = state.finalComment;
+
+  populateCatSelect();
+  renderAllControls();
+  renderCopyList();
+  goStep(state.step);
+}
+init();
+</script>
+</body>
+</html>
